@@ -1,0 +1,19 @@
+{
+  "name": "readtime-estimator",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Estimate Markdown reading time at a configurable words-per-minute rate.",
+  "author": "apnn000",
+  "license": "MIT",
+  "bin": {
+    "readtime": "./src/cli.ts"
+  },
+  "scripts": {
+    "check": "node --experimental-strip-types --check src/readtime.ts && node --experimental-strip-types --check src/cli.ts && node --experimental-strip-types --check tests/readtime.test.ts",
+    "test": "node --experimental-strip-types --test tests/*.test.ts"
+  },
+  "engines": {
+    "node": ">=22.6"
+  }
+}
