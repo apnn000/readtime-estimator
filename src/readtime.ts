@@ -26,3 +26,61 @@ export function parseWpm(value: string | number | undefined): number {
   }
   return parsed;
 }
+
+export function stripFrontMatter(markdown: string): string {
+  const lines = markdown.split(/\r?\n/);
+  if (lines[0]?.trim() !== '---') {
+    return markdown;
+  }
+  const end = lines.findIndex((line, index) => index > 0 && line.trim() === '---');
+  if (end === -1) {
+    return markdown;
+  }
+  return lines.slice(end + 1).join('\n');
+}
+
+export function stripCodeBlocks(markdown: string): string {
+  const lines = markdown.split(/\r?\n/);
+  const kept: string[] = [];
+  let inFence = false;
+  for (const line of lines) {
+    if (line.trim().startsWith('```')) {
+      inFence = !inFence;
+      continue;
+    }
+    if (!inFence) {
+      kept.push(line);
+    }
+  }
+  return kept.join('\n');
+}
+
+export function normalizeMarkdown(markdown: string): string {
+  return stripCodeBlocks(stripFrontMatter(markdown))
+    .replace(/!\[[^\]]*\]\([^)]*\)/g, ' ')
+    .replace(/\[([^\]]+)\]\([^)]*\)/g, '$1')
+    .replace(/<[^>]+>/g, ' ')
+    .replace(/[#>*_`~|-]/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+export function countWords(markdown: string): number {
+  const text = normalizeMarkdown(markdown);
+  if (text.length === 0) {
+    return 0;
+  }
+  return text.split(/\s+/).filter((word) => word.length > 0).length;
+}
+
+export function estimateReading(markdown: string, options: EstimateOptions = {}): ReadingEstimate {
+  const wpm = parseWpm(options.wpm ?? DEFAULT_WPM);
+  const words = countWords(markdown);
+  const minutes = words === 0 ? 0 : words / wpm;
+  return {
+    words,
+    minutes: Math.round(minutes * 100) / 100,
+    seconds: Math.round(minutes * 60),
+    wpm,
+  };
+}
